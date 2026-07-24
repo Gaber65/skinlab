@@ -659,9 +659,7 @@ function renderCart() {
                         <span>${extrasButtonText}</span>
                         ${selectedExtrasText ? `<span class="block mt-1 text-xs text-[#d4af37] font-semibold">${selectedExtrasText}</span>` : ""}
                     </button>
-                    <div class="mt-2 grid grid-cols-1 gap-2 hidden p-2 bg-gray-50 rounded-xl">
-                        ${extrasHtml || `<p class="text-xs text-gray-500 text-center">لا توجد إضافات متاحة</p>`}
-                    </div>
+                    
                 </div>
 
                 <textarea rows="2" oninput="window.updateCartItemNote('${encodedId}', this.value)"
