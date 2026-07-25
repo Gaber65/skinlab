@@ -28,9 +28,6 @@ function formatPrice(price) {
 }
 
 function getProductPrice(item) {
-    if (activeOffer) {
-        return Math.round(Number(item.price) * (1 - activeOffer.percentage / 100));
-    }
     return Number(item.price);
 }
 
@@ -189,16 +186,16 @@ function renderCategories() {
         const itemCount = menuData[cat.id]?.items?.length || 0;
         container.innerHTML += `
             <div onclick="window.openCategory('${cat.id}')"
-                class="category-card group bg-white rounded-3xl overflow-hidden shadow-md hover:shadow-xl cursor-pointer border border-[#f5f0e8] hover:border-[#d4af37] transition-all duration-300">
+                class="category-card group bg-white rounded-3xl overflow-hidden shadow-md hover:shadow-xl cursor-pointer border border-[#FDE2E4] hover:border-[#5E0B15] transition-all duration-300">
                 <div class="relative overflow-hidden aspect-[4/3] w-full">
                     <img src="${cat.img}" alt="${escapeHtml(cat.name)}" class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110">
                     <div class="absolute inset-0 bg-gradient-to-t from-black/50 via-black/10 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-end justify-center pb-4">
-                        <span class="bg-[#d4af37] text-white text-xs font-bold px-4 py-1.5 rounded-full shadow-lg">تصفح المنتجات</span>
+                        <span class="bg-[#5E0B15] text-white text-xs font-bold px-4 py-1.5 rounded-full shadow-lg">تصفح المنتجات</span>
                     </div>
                 </div>
-                <div class="p-6 text-center bg-white border-t border-[#f5f0e8] transition-colors duration-300 group-hover:bg-[#fcfaf7]">
-                    <h3 class="text-xl sm:text-2xl font-bold text-[#3c2f1f] group-hover:text-[#d4af37] transition-colors duration-300">${cat.name}</h3>
-                    <p class="text-[#d4af37] text-xs font-semibold mt-2 bg-[#f5f0e8] inline-block px-3 py-1 rounded-full">${itemCount} منتج</p>
+                <div class="p-6 text-center bg-white border-t border-[#FDE2E4] transition-colors duration-300 group-hover:bg-[#FAF0F2]">
+                    <h3 class="text-xl sm:text-2xl font-bold text-[#3A080E] group-hover:text-[#5E0B15] transition-colors duration-300">${cat.name}</h3>
+                    <p class="text-[#5E0B15] text-xs font-semibold mt-2 bg-[#FDE2E4] inline-block px-3 py-1 rounded-full">${itemCount} منتج</p>
                 </div>
             </div>
         `;
@@ -210,12 +207,12 @@ function renderQuickLinks() {
     if (!container) return;
     container.innerHTML = "";
     categories.forEach(cat => {
-        container.innerHTML += `<a href="#" onclick="window.openCategory('${cat.id}'); return false;" class="block mb-3 hover:text-[#d4af37] text-white/80 transition-colors">${cat.name}</a>`;
+        container.innerHTML += `<a href="#" onclick="window.openCategory('${cat.id}'); return false;" class="block mb-3 hover:text-[#FDE2E4] text-white/80 transition-colors">${cat.name}</a>`;
     });
 }
 
 function isProductInCart(productName, originalPrice, image) {
-    const activePrice = activeOffer ? Math.round(Number(originalPrice) * (1 - activeOffer.percentage / 100)) : Number(originalPrice);
+    const activePrice = Number(originalPrice);
     const productId = `${productName}-${activePrice}-${image}`;
     return cart.some(item => item.id === productId);
 }
@@ -224,39 +221,36 @@ function renderProductCard(item) {
     const encoded = encodeProduct(item);
     const hasPrice = Number(item.price) > 0;
     const inCart = isProductInCart(item.name, item.price, item.image);
-    const productId = `${item.name}-${activeOffer ? Math.round(item.price * (1 - activeOffer.percentage / 100)) : item.price}-${item.image}`;
+    const productId = `${item.name}-${item.price}-${item.image}`;
 
     return `
-        <div class="product-card relative bg-white border border-[#f5f0e8] rounded-2xl sm:rounded-3xl overflow-hidden shadow-md hover:shadow-xl transition-all duration-300">
+        <div class="product-card relative bg-white border border-[#FDE2E4] rounded-2xl sm:rounded-3xl overflow-hidden shadow-md hover:shadow-xl transition-all duration-300">
             ${inCart ? `
-                <div class="absolute top-2.5 left-2.5 sm:top-4 sm:left-4 z-10 bg-[#d4af37] text-white text-[10px] sm:text-xs px-2.5 py-1 sm:px-4 sm:py-1.5 rounded-full shadow-md flex items-center gap-1">
+                <div class="absolute top-2.5 left-2.5 sm:top-4 sm:left-4 z-10 bg-[#5E0B15] text-white text-[10px] sm:text-xs px-2.5 py-1 sm:px-4 sm:py-1.5 rounded-full shadow-md flex items-center gap-1">
                     <i class="fas fa-check"></i>
                     بالسلة
                 </div>
             ` : `
-                <div class="absolute top-2.5 left-2.5 sm:top-4 sm:left-4 bg-white/90 backdrop-blur-sm text-[#d4af37] text-[10px] sm:text-xs font-bold px-2.5 py-1 sm:px-4 sm:py-1.5 rounded-full shadow">طبيعي</div>
+                <div class="absolute top-2.5 left-2.5 sm:top-4 sm:left-4 bg-white/90 backdrop-blur-sm text-[#5E0B15] text-[10px] sm:text-xs font-bold px-2.5 py-1 sm:px-4 sm:py-1.5 rounded-full shadow">طبيعي</div>
             `}
             
             <img src="${item.image}" alt="${escapeHtml(item.name)}" class="w-full h-40 sm:h-64 object-cover">
 
             <div class="p-3 sm:p-6">
-                <h3 class="font-bold text-base sm:text-2xl mb-1 sm:mb-2 text-[#3c2f1f] leading-tight">${item.name}</h3>
+                <h3 class="font-bold text-base sm:text-2xl mb-1 sm:mb-2 text-[#3A080E] leading-tight">${item.name}</h3>
                 <p class="text-gray-500 text-xs sm:text-base mb-3 sm:mb-4 min-h-[32px] sm:min-h-[48px] line-clamp-2">${item.description || ""}</p>
 
                 <div class="flex items-baseline gap-2 sm:gap-3 mb-4 sm:mb-6">
-                    ${hasPrice ? (activeOffer ? `
-                        <span class="text-lg sm:text-3xl font-bold text-[#d4af37]">${formatPrice(getProductPrice(item))}</span>
-                        <span class="text-xs sm:text-lg text-gray-400 line-through">${formatPrice(item.price)}</span>
-                    ` : `
-                        <span class="text-lg sm:text-3xl font-bold text-[#d4af37]">${formatPrice(item.price)}</span>
+                    ${hasPrice ? `
+                        <span class="text-lg sm:text-3xl font-bold text-[#5E0B15]">${formatPrice(item.price)}</span>
                         ${item.oldPrice ? `<span class="text-xs sm:text-lg text-gray-400 line-through">${formatPrice(item.oldPrice)}</span>` : ""}
-                    `) : ""}
+                    ` : ""}
                 </div>
 
                 ${hasPrice ? (inCart ? `
                     <div class="grid grid-cols-2 gap-2 sm:gap-3">
                         <button onclick="window.addToCartFromEncoded('${encoded}')"
-                            class="w-full bg-[#d4af37] hover:bg-[#c19a2e] text-white py-2 sm:py-4 rounded-xl sm:rounded-3xl font-semibold flex items-center justify-center gap-1 transition active:scale-95 text-xs sm:text-lg">
+                            class="w-full bg-[#5E0B15] hover:bg-[#7A1220] text-white py-2 sm:py-4 rounded-xl sm:rounded-3xl font-semibold flex items-center justify-center gap-1 transition active:scale-95 text-xs sm:text-lg">
                             <i class="fas fa-plus"></i>
                             زودي
                         </button>
@@ -269,11 +263,11 @@ function renderProductCard(item) {
                 ` : `
                     <div class="flex flex-col sm:flex-row gap-2 sm:gap-3">
                         <button onclick="window.addToCartFromEncoded('${encoded}')"
-                            class="flex-1 border-2 border-[#d4af37] text-[#d4af37] hover:bg-[#f5f0e8] font-bold py-2 sm:py-4 rounded-xl sm:rounded-3xl text-xs sm:text-lg transition active:scale-95 text-center">
+                            class="flex-1 border-2 border-[#5E0B15] text-[#5E0B15] hover:bg-[#FDE2E4] font-bold py-2 sm:py-4 rounded-xl sm:rounded-3xl text-xs sm:text-lg transition active:scale-95 text-center">
                             أضف
                         </button>
                         <button onclick="window.quickBuy('${encoded}')"
-                            class="flex-1 bg-[#d4af37] hover:bg-[#c19a2e] text-white font-bold py-2 sm:py-4 rounded-xl sm:rounded-3xl text-xs sm:text-lg transition active:scale-95 shadow-md">
+                            class="flex-1 bg-[#5E0B15] hover:bg-[#7A1220] text-white font-bold py-2 sm:py-4 rounded-xl sm:rounded-3xl text-xs sm:text-lg transition active:scale-95 shadow-md">
                             اشتري
                         </button>
                     </div>
@@ -299,9 +293,9 @@ function renderDeliveryAreasSelect(filteredAreas = deliveryAreas) {
 
     list.innerHTML = filteredAreas.map(({ area, fee }) => `
         <button type="button" onclick="window.selectDeliveryArea('${escapeHtml(area)}')"
-            class="flex w-full items-center justify-between px-4 py-3.5 text-right hover:bg-[#f5f0e8] transition-colors border-b border-gray-50 last:border-b-0">
+            class="flex w-full items-center justify-between px-4 py-3.5 text-right hover:bg-[#FDE2E4] transition-colors border-b border-gray-50 last:border-b-0">
             <span class="font-bold text-gray-800">${area}</span>
-            <span class="text-sm font-bold text-[#d4af37]">${fee} ج.م</span>
+            <span class="text-sm font-bold text-[#5E0B15]">${fee} ج.م</span>
         </button>
     `).join("");
 
@@ -358,7 +352,7 @@ window.openCategory = function (id) {
     const data = menuData[id];
     if (!data) return;
 
-    document.getElementById("modalTitle").innerHTML = `<span class="text-3xl font-bold text-[#3c2f1f]">${data.title}</span>`;
+    document.getElementById("modalTitle").innerHTML = `<span class="text-3xl font-bold text-[#3A080E]">${data.title}</span>`;
     document.getElementById("productsContainer").innerHTML = data.items.map(renderProductCard).join("");
     showModal();
 };
@@ -403,7 +397,7 @@ window.addToCartFromEncoded = function (encoded) {
 
 function addToCart(product) {
     if (!product.price) return;
-    const activePrice = activeOffer ? Math.round(Number(product.price) * (1 - activeOffer.percentage / 100)) : Number(product.price);
+    const activePrice = Number(product.price);
     const productId = `${product.name}-${activePrice}-${product.image}`;
     const existing = cart.find(item => item.id === productId);
 
@@ -433,7 +427,7 @@ function addToCart(product) {
 
 window.quickBuy = function (encoded) {
     const product = JSON.parse(decodeURIComponent(encoded));
-    const activePrice = activeOffer ? Math.round(Number(product.price) * (1 - activeOffer.percentage / 100)) : Number(product.price);
+    const activePrice = Number(product.price);
     const productId = `${product.name}-${activePrice}-${product.image}`;
     const existing = cart.find(item => item.id === productId);
     
@@ -609,10 +603,10 @@ function renderCart() {
                     <span class="flex items-center gap-2">
                         <input type="checkbox" ${checked ? "checked" : ""}
                             onchange="window.toggleCartItemExtra('${encodedId}', '${escapeHtml(extra.name)}', ${extra.price}, this.checked)"
-                            class="h-4 w-4 accent-[#d4af37]">
+                            class="h-4 w-4 accent-[#5E0B15]">
                         <span class="font-medium text-gray-800">${extra.name}</span>
                     </span>
-                    <strong class="text-[#d4af37]">+${extra.price} ج.م</strong>
+                    <strong class="text-[#5E0B15]">+${extra.price} ج.م</strong>
                 </label>
             `;
         }).join("");
@@ -633,7 +627,7 @@ function renderCart() {
                         <div class="flex justify-between gap-2">
                             <h4 class="font-bold text-gray-900 text-base leading-tight">${item.name}</h4>
                             <div class="text-left shrink-0">
-                                <div class="text-[#d4af37] font-bold text-base">${formatPrice(item.price)}</div>
+                                <div class="text-[#5E0B15] font-bold text-base">${formatPrice(item.price)}</div>
                                 ${extrasTotal > 0 ? `<div class="text-xs text-gray-500 mt-0.5">الهدايا: +${formatPrice(extrasTotal)}</div>` : ""}
                             </div>
                         </div>
@@ -644,7 +638,7 @@ function renderCart() {
                                     <i class="fas fa-minus text-xs"></i>
                                 </button>
                                 <span class="w-8 text-center font-bold text-gray-800 self-center">${item.quantity}</span>
-                                <button onclick="window.changeQuantityFromEncoded('${encodedId}', 1)" class="h-8 w-8 rounded-full bg-[#d4af37] text-white hover:bg-[#c19a2e] transition flex items-center justify-center">
+                                <button onclick="window.changeQuantityFromEncoded('${encodedId}', 1)" class="h-8 w-8 rounded-full bg-[#5E0B15] text-white hover:bg-[#7A1220] transition flex items-center justify-center">
                                     <i class="fas fa-plus text-xs"></i>
                                 </button>
                             </div>
@@ -655,15 +649,15 @@ function renderCart() {
 
                 <div class="pt-2 border-t border-gray-50">
                     <button type="button" onclick="this.nextElementSibling.classList.toggle('hidden')"
-                        class="w-full rounded-xl bg-[#f5f0e8] hover:bg-[#ede4d8] text-right font-bold text-[#5c4634] px-4 py-2.5 text-sm transition-colors">
+                        class="w-full rounded-xl bg-[#FDE2E4] hover:bg-[#FCD7DC] text-right font-bold text-[#5E0B15] px-4 py-2.5 text-sm transition-colors">
                         <span>${extrasButtonText}</span>
-                        ${selectedExtrasText ? `<span class="block mt-1 text-xs text-[#d4af37] font-semibold">${selectedExtrasText}</span>` : ""}
+                        ${selectedExtrasText ? `<span class="block mt-1 text-xs text-[#5E0B15] font-semibold">${selectedExtrasText}</span>` : ""}
                     </button>
                     
                 </div>
 
                 <textarea rows="2" oninput="window.updateCartItemNote('${encodedId}', this.value)"
-                    class="w-full resize-none rounded-xl border border-gray-200 bg-gray-50 p-3 text-xs outline-none focus:border-[#d4af37] focus:bg-white transition"
+                    class="w-full resize-none rounded-xl border border-gray-200 bg-gray-50 p-3 text-xs outline-none focus:border-[#5E0B15] focus:bg-white transition"
                     placeholder="ملاحظات خاصة بالمنتج (مثال: كتابة كارت الإهداء...)">${escapeHtml(item.note || "")}</textarea>
             </div>
         `;
@@ -910,7 +904,7 @@ window.searchMenu = function (value) {
 
     resultsContainer.innerHTML = results.map(item => `
         <div class="relative">
-            <div class="absolute top-4 right-4 z-10 rounded-full bg-white/95 px-4 py-1.5 text-xs font-bold text-[#d4af37] shadow">
+            <div class="absolute top-4 right-4 z-10 rounded-full bg-white/95 px-4 py-1.5 text-xs font-bold text-[#5E0B15] shadow">
                 ${item.categoryTitle}
             </div>
             ${renderProductCard(item)}
